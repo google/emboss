@@ -1,0 +1,20 @@
+name: Test Highlight.js
+on: [pull_request]
+
+permissions: {}
+
+jobs:
+  test-highlightjs:
+    name: "Test Highlight.js grammar"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: "24"
+      - run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund highlight.js@11.12.0
+      - run: REQUIRE_HLJS=1 node --test integration/highlightjs/emboss_test.mjs
