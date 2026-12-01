@@ -6,6 +6,9 @@ MODULE.bazel.lock
 __pycache__
 .venv
 
+# Node.js
+node_modules/
+
 # IDEs
 .vscode
 
