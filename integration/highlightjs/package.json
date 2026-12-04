@@ -1,1 +1,30 @@
-{"private": true, "type": "module"}
+{
+  "name": "highlightjs-emboss",
+  "version": "1.0.0",
+  "description": "Highlight.js language definition for Emboss (.emb) files",
+  "keywords": [
+    "emboss",
+    "highlight.js",
+    "highlightjs",
+    "syntax"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/google/emboss.git",
+    "directory": "integration/highlightjs"
+  },
+  "type": "module",
+  "main": "emboss.js",
+  "types": "types/emboss.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/emboss.d.ts",
+      "default": "./emboss.js"
+    }
+  },
+  "files": [
+    "emboss.js",
+    "types/emboss.d.ts"
+  ]
+}
