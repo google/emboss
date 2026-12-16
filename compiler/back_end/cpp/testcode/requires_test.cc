@@ -153,6 +153,15 @@ TEST(RequiresEnums, Ok) {
   EXPECT_FALSE(view.c().Ok());
 }
 
+TEST(RequiresEnums, OkAndKnownChecksFieldRequirements) {
+  ::std::array</**/ ::std::uint8_t, 3> buffer = {0, 0, 2};
+  auto view = MakeRequiresEnumsView(&buffer);
+  // EN2 is declared but the field only allows EN0 and EN1.
+  EXPECT_FALSE(view.c().OkAndKnown());
+  view.c().Write(RequiresEnums::Enum::EN1);
+  EXPECT_TRUE(view.c().OkAndKnown());
+}
+
 TEST(RequiresEnums, CouldWriteValue) {
   ::std::array</**/ ::std::uint8_t, 3> buffer = {0, 0, 0};
   auto view = MakeRequiresEnumsView(&buffer);

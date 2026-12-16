@@ -858,6 +858,18 @@ Additionally, like other Emboss entities, `enum`s have corresponding view
 classes.
 
 
+### `EnumIsKnown` free function
+
+```c++
+static inline bool EnumIsKnown(EnumType value);
+```
+
+`EnumIsKnown` returns `true` if at least one enumerator has the given value.
+For example, `EnumIsKnown(Foo::BAR)` returns `true`, while
+`EnumIsKnown(static_cast<Foo>(2))` returns `false` even though 2 is between
+`BAR` and `BAZ`.  This function requires enum traits, enabled by default.
+
+
 ### `TryToGetEnumFromName` free function
 
 ```c++
@@ -976,11 +988,22 @@ some other way, and performance is a concern.
 bool Ok() const;
 ```
 
-`Ok` returns `true` if there are enough bytes in the backing store for the enum
-field to be read or written.
+`Ok` returns `true` if the field is complete and its value satisfies any
+`requires` constraint on the field.  By default, this allows unknown values
+so that older readers can accept values added in newer versions of a format.
 
-In the future, Emboss may add a "known values only" annotation to enum fields,
-in which case `Ok` would also check that the given field contains a known value.
+
+### `OkAndKnown` method
+
+```c++
+bool OkAndKnown() const;
+```
+
+Use `field.OkAndKnown()` when a field must contain a declared enum value.
+It is equivalent to `field.Ok() && EnumIsKnown(field.Read())`, but reads the
+field only once.  It returns `false` for incomplete fields without reading
+past the backing store.  Calling this method requires enum traits, which
+are enabled by default.  It does not change the enclosing structure's `Ok()` result.
 
 
 ### `IsComplete` method

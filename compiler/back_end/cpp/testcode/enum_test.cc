@@ -88,6 +88,23 @@ TEST(ManifestEntryView, CanReadKind) {
   EXPECT_EQ(Kind::GEEGAW, view.wide_kind_in_bits().Read());
 }
 
+TEST(ManifestEntryView, OkAndKnown) {
+  ::std::array</**/ ::std::uint8_t, sizeof kManifestEntry> buffer = {};
+  auto view = MakeManifestEntryView(&buffer);
+  EXPECT_TRUE(view.kind().OkAndKnown());
+
+  // 4 fits in the field but falls between COMPUTED and LARGE_VALUE.
+  buffer[0] = 4;
+  EXPECT_TRUE(view.Ok());
+  EXPECT_FALSE(view.kind().OkAndKnown());
+
+  view.wide_kind().Write(Kind::DUPLICATE_LARGE_VALUE);
+  EXPECT_TRUE(view.wide_kind().OkAndKnown());
+
+  auto truncated = MakeManifestEntryView(buffer.data(), 1);
+  EXPECT_FALSE(truncated.wide_kind().OkAndKnown());
+}
+
 TEST(ManifestEntryView, Equals) {
   ::std::array</**/ ::std::uint8_t, sizeof kManifestEntry> buf_x;
   ::std::array</**/ ::std::uint8_t, sizeof kManifestEntry> buf_y;

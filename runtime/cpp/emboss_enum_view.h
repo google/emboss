@@ -116,10 +116,16 @@ class EnumView final {
     return other.Ok() && TryToWrite(other.Read());
   }
 
-  // All bit patterns in the underlying buffer are valid, so Ok() is always
-  // true if IsComplete() is true.
+  // Unknown values are allowed unless excluded by a field constraint.
   bool Ok() const {
     return IsComplete() && Parameters::ValueIsOk(UncheckedRead());
+  }
+  // Like Ok(), but also require a declared enumerator.  Argument-dependent
+  // lookup finds EnumIsKnown in the enum's namespace when traits are enabled.
+  bool OkAndKnown() const {
+    if (!IsComplete()) return false;
+    const auto value = UncheckedRead();
+    return Parameters::ValueIsOk(value) && EnumIsKnown(value);
   }
   template <class OtherBitViewType>
   bool Equals(const EnumView<Enum, Parameters, OtherBitViewType> &other) const {
